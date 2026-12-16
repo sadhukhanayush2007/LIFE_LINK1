@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeLink - Connects people to save lives</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F4F2;--surface:#fff;--ink:#16221E;--muted:#5A6A64;--line:#D5DDD9;--accent:#0D6B59;--accent-ink:#fff;--tint:#E2EFEA;--err:#B3261E;--errbg:#FCEBE9;--ok:#1A7F4A;--warn:#9A6700;--warnbg:#FFF4D6;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1715;--surface:#17211E;--ink:#E7EEEB;--muted:#9AABA4;--line:#2B3A35;--accent:#4FC3A6;--accent-ink:#06211B;--tint:#1E3029;--err:#FF8A80;--errbg:#3A1F1D;--ok:#58D58F;--warn:#F2C14E;--warnbg:#3A3015;color-scheme:dark}}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;letter-spacing:-.01em}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 64px}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+nav .in{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-family:Fraunces,serif;font-weight:600;font-size:22px;color:var(--accent);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand i{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.brand svg{width:15px;height:15px;fill:var(--accent-ink)}
+nav .links{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav .links a{padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500}
+nav .links a:hover,nav .links a.on{background:var(--tint);color:var(--accent)}
+nav .right{display:flex;gap:8px;align-items:center}
+.who{font-size:13px;color:var(--muted)}
+.bell{position:relative}
+.bell b{position:absolute;top:-4px;right:-4px;background:var(--err);color:#fff;border-radius:10px;font-size:11px;padding:0 5px;min-width:18px;text-align:center}
+/* ui */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;margin-bottom:20px}
+.card>header{margin-bottom:18px}
+.card h2{font-size:22px}
+.card header p,.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.full{grid-column:1/-1}
+label{font-weight:500;font-size:14px;display:block;margin-bottom:6px}
+.opt{color:var(--muted);font-weight:400;font-size:13px}
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.bad input,.bad select,.bad textarea{border-color:var(--err)}
+.hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.err{margin:6px 0 0;font-size:13px;color:var(--err);display:none}
+.bad .err{display:block}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 22px;min-height:46px;background:var(--accent);color:var(--accent-ink);cursor:pointer;transition:filter .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.sm{padding:6px 14px;min-height:36px;font-size:13px;border-radius:8px}
+.btn.red{background:var(--err);color:#fff}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.chip{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--tint);font-size:12px;font-weight:600;color:var(--accent)}
+.chip.red{background:var(--errbg);color:var(--err)}
+.chip.warn{background:var(--warnbg);color:var(--warn)}
+.chip.ok{background:var(--tint);color:var(--ok)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row.sp{justify-content:space-between}
+.stack{display:grid;gap:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface)}
+.item h3{font-size:17px;margin-bottom:2px}
+.stock{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.stock span{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.stock span.has{background:var(--tint);color:var(--accent);border-color:transparent}
+.stock span.zero{opacity:.5;text-decoration:line-through}
+.stock span.pick{outline:2px solid var(--accent)}
+.banner{background:var(--errbg);color:var(--err);border-radius:10px;padding:12px 16px;font-weight:500;margin-bottom:16px}
+.banner.info{background:var(--tint);color:var(--ink)}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+/* hero */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;padding:24px 0 36px}
+.hero h1{font-size:46px;line-height:1.1}
+.hero p{color:var(--muted);font-size:17px;margin:14px 0 24px;max-width:50ch}
+.stat{text-align:center}
+.stat b{display:block;font-family:Fraunces,serif;font-size:34px;color:var(--accent)}
+.mod{border-left:4px solid var(--accent)}
+.mod h3{font-size:20px;margin-bottom:6px}
+.step{display:flex;gap:12px}
+.step i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-style:normal;font-weight:600}
+.pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--err);margin-right:6px;animation:pl 1.4s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(179,38,30,.5)}100%{box-shadow:0 0 0 10px rgba(179,38,30,0)}}
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:500;background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--accent);border-color:var(--accent)}
+/* org register layout */
+.two{display:grid;grid-template-columns:300px minmax(0,1fr);gap:40px;align-items:start}
+.two aside{position:sticky;top:90px}
+.two aside h1{font-size:30px;line-height:1.15}
+.two aside p{color:var(--muted);margin:12px 0 0}
+.note{margin-top:24px;padding:14px 16px;background:var(--tint);border-radius:10px;font-size:13px}
+.meter{height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--err);transition:.25s}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center;cursor:pointer;margin:0;font-weight:400}
+.drop:hover{border-color:var(--accent);background:var(--tint)}
+.drop input{display:block;margin:6px auto 0;max-width:100%}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;cursor:pointer}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 20px;color:#fff;font-size:30px}
+/* toast + dialog */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:50;display:grid;gap:8px}
+#toast div{background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:26px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.amts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.amts button{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.amts button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+@media (max-width:900px){.two{grid-template-columns:1fr;gap:20px}.two aside{position:static}.hero{grid-template-columns:1fr}.hero h1{font-size:36px}.g3,.g4{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.grid,.g3,.g4{grid-template-columns:1fr}.card{padding:18px}nav .links{order:3;flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="in" id="nav"></div></nav>
+<div class="wrap" id="app"></div>
+<footer>LifeLink &middot; Connects people to save lives &middot; Demo frontend (data is saved only in your browser)</footer>
+<div id="toast"></div>
+<dialog id="dlg"></dialog>
+
+<script>
+/* ============ DATA (localStorage demo database) ============
+   Backend e jawar somoy ei DB-r jayegay API call boshabe (fetch).        */
+var GROUPS=['A+','A-','B+','B-','O+','O-','AB+','AB-'];
+var KOLKATA={lat:22.5726,lng:88.3639};
+var loc={lat:KOLKATA.lat,lng:KOLKATA.lng,real:false};
+var DB=load();
+function ago(m){return Date.now()-m*60000}
+function seed(){
+  function st(a){var o={};GROUPS.forEach(function(g,i){o[g]=a[i]});return o}
+  return{v:1,me:null,n:100,
+  users:[
+   {id:'u1',username:'admin',password:'Admin@123',name:'LifeLink Admin',role:'admin'},
+   {id:'u2',username:'donor',password:'Donor@123',name:'Rahul Das',role:'donor',blood:'O-',phone:'+91 98300 11111',city:'Kolkata',avail:true},
+   {id:'u3',username:'donee',password:'Donee@123',name:'Meera Roy',role:'donee',phone:'+91 98300 22222',city:'Kolkata'},
+   {id:'u4',username:'cityhospital',password:'Org@12345',name:'City General Hospital',role:'org',orgId:'o1'},
+   {id:'u5',username:'annapurna',password:'Org@12345',name:'Annapurna Food Trust',role:'org',orgId:'o4'}],
+  orgs:[
+   {id:'o1',name:'City General Hospital',type:'Hospital',city:'Kolkata',lat:22.5726,lng:88.3639,phone:'+91 98300 00001',email:'info@cgh.org',status:'approved',stock:st([12,2,9,1,15,0,4,1]),needs:[]},
+   {id:'o2',name:'Sunrise Clinic & Blood Bank',type:'Clinic',city:'Howrah',lat:22.5958,lng:88.2636,phone:'+91 98300 00002',email:'care@sunrise.org',status:'approved',stock:st([5,0,7,2,0,1,3,0]),needs:[]},
+   {id:'o3',name:'Red Cross Blood Bank',type:'Hospital',city:'Salt Lake',lat:22.5867,lng:88.4171,phone:'+91 98300 00003',email:'rc@redcross.org',status:'approved',stock:st([20,6,18,4,25,3,8,2]),needs:[]},
+   {id:'o4',name:'Annapurna Food Trust',type:'NGO',city:'Kolkata',lat:22.5448,lng:88.3426,phone:'+91 98300 00004',email:'help@annapurna.org',status:'approved',stock:{},needs:[{id:'n1',cat:'Food',text:'Rice, dal and cooking oil for 200 daily meals'},{id:'n2',cat:'Funds',text:'Monthly kitchen running cost'}]},
+   {id:'o5',name:'Asha Foundation',type:'NGO',city:'Rajarhat',lat:22.6203,lng:88.439,phone:'+91 98300 00005',email:'hello@asha.org',status:'approved',stock:{},needs:[{id:'n3',cat:'Clothing',text:'Winter blankets and sweaters'},{id:'n4',cat:'Medicine',text:'Paracetamol, ORS and basic first-aid'}]},
+   {id:'o6',name:'Seva Sangha',type:'NGO',city:'Barrackpore',lat:22.7663,lng:88.3775,phone:'+91 98300 00006',email:'seva@sangha.org',status:'approved',stock:{},needs:[{id:'n5',cat:'Funds',text:'School fees for 40 children'}]},
+   {id:'o7',name:'Hope Care NGO',type:'NGO',city:'Durgapur',lat:23.52,lng:87.31,phone:'+91 98300 00007',email:'hope@care.org',status:'pending',stock:{},needs:[],reg:'WB/NGO/2019/4421',docs:['registration.pdf','pan.png']}],
+  reqs:[
+   {id:'r1',orgId:'o1',group:'O-',units:3,urgent:1,note:'Accident case in ICU. Need donors within 2 hours.',time:ago(25),resp:[]},
+   {id:'r2',orgId:'o3',group:'B-',units:2,urgent:0,note:'Scheduled surgery tomorrow morning.',time:ago(180),resp:[]},
+   {id:'r3',orgId:'o2',group:'O+',units:4,urgent:1,note:'Stock finished. Walk-in donors welcome.',time:ago(70),resp:[]}],
+  dons:[],help:[]}}
+function load(){try{var d=JSON.parse(localStorage.getItem('ll_db'));if(d&&d.v===1)return d}catch(e){}return seed()}
+function save(){try{localStorage.setItem('ll_db',JSON.stringify(DB))}catch(e){}}
+function uid(p){return p+(DB.n++)}
+function me(){return DB.users.filter(function(u){return u.id===DB.me})[0]||null}
+function org(id){return DB.orgs.filter(function(o){return o.id===id})[0]}
+function myOrg(){var u=me();return u&&u.role==='org'?org(u.orgId):null}
+function approved(){return DB.orgs.filter(function(o){return o.status==='approved'})}
+function dist(o){var R=6371,r=Math.PI/180,dl=(o.lat-loc.lat)*r,dn=(o.lng-loc.lng)*r,a=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(loc.lat*r)*Math.cos(o.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))}
+function km(o){var d=dist(o);return d<10?d.toFixed(1)+' km':Math.round(d)+' km'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(i){return document.getElementById(i)}
+function when(t){var m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+' day ago'}
+function toast(t){var d=document.createElement('div');d.textContent=t;$('toast').appendChild(d);setTimeout(function(){d.remove()},3200)}
+function getLoc(cb){if(!navigator.geolocation){toast('Location is not supported on this device.');return}
+  navigator.geolocation.getCurrentPosition(function(p){loc={lat:p.coords.latitude,lng:p.coords.longitude,real:true};toast('Using your current location.');cb&&cb()},function(){toast('Could not get location. Showing results near Kolkata.')},{timeout:8000})}
+function opts(a,sel,ph){return(ph?'<option value="">'+ph+'</option>':'')+a.map(function(o){return'<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>'}).join('')}
+
+/* ============ NAV ============ */
+function nav(){
+  var u=me(),h=location.hash||'#/',links=[['#/','Home'],['#/blood','Blood'],['#/goods','Goods & Funds']];
+  if(u)links.push(['#/dashboard',u.role==='admin'?'Admin':'Dashboard']);
+  var alerts=DB.reqs.filter(function(r){return r.urgent}).length;
+  $('nav').innerHTML='<a class="brand" href="#/"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6c-2.3 4.4-9.3 9-9.3 9z"/></svg></i>LifeLink</a>'+
+  '<div class="links">'+links.map(function(l){return'<a href="'+l[0]+'"'+(h===l[0]?' class="on"':'')+'>'+l[1]+'</a>'}).join('')+'</div>'+
+  '<div class="right"><a class="btn ghost sm bell" href="#/blood" title="Emergency blood alerts" aria-label="Emergency alerts">Alerts'+(alerts?'<b>'+alerts+'</b>':'')+'</a>'+
+  (u?'<span class="who">'+esc(u.name)+' ('+u.role+')</span><button class="btn ghost sm" data-act="logout">Logout</button>':'<a class="btn ghost sm" href="#/login">Login</a><a class="btn sm" href="#/register">Register</a>')+'</div>'}
+
+/* ============ PAGES ============ */
+var P={};
+P.home=function(){
+  var em=DB.reqs.filter(function(r){return r.urgent}).slice(0,3);
+  return'<section class="hero"><div><span class="chip red"><span class="pulse"></span>Live emergency matching</span>'+
+  '<h1 style="margin-top:14px">Connects people to save lives</h1>'+
+  '<p>Donate blood, food, clothing, medicine and funds to verified hospitals and NGOs near you, all in one place.</p>'+
+  '<div class="row"><a class="btn" href="#/blood">Find blood nearby</a><a class="btn ghost" href="#/goods">Donate goods or funds</a></div></div>'+
+  '<div class="card" style="margin:0"><header><h2>Urgent right now</h2><p>Hospitals asking for blood donors</p></header><div class="stack">'+
+  (em.length?em.map(function(r){var o=org(r.orgId);return'<div class="item"><div class="row sp"><h3>'+esc(o.name)+'</h3><span class="chip red">'+esc(r.group)+' &times; '+r.units+'</span></div><div class="muted" style="font-size:13px">'+km(o)+' away &middot; '+when(r.time)+'</div></div>'}).join(''):'<div class="empty">No urgent requests.</div>')+
+  '</div><a class="btn ghost sm" style="margin-top:14px" href="#/blood">See all requests</a></div></section>'+
+  '<div class="card"><div class="g4">'+
+  '<div class="stat"><b>'+approved().length+'</b>Verified organizations</div>'+
+  '<div class="stat"><b>'+DB.users.filter(function(u){return u.role==='donor'}).length+'</b>Registered donors</div>'+
+  '<div class="stat"><b>'+DB.reqs.length+'</b>Blood requests</div>'+
+  '<div class="stat"><b>'+DB.dons.length+'</b>Donations made</div></div></div>'+
+  '<div class="grid"><div class="card mod"><h3>Module 1: Blood Donation</h3><p class="muted">Search nearby blood banks and hospitals by blood group, see live stock, and respond to emergency shortages in your area.</p><a class="btn sm" href="#/blood">Open blood module</a></div>'+
+  '<div class="card mod"><h3>Module 2: Goods &amp; Funds</h3><p class="muted">Donate surplus food, clothes, unexpired medicine and money directly to verified local NGOs.</p><a class="btn sm" href="#/goods">Open goods module</a></div></div>'+
+  '<div class="card"><header><h2>How it works</h2></header><div class="g4">'+
+  [['Sign up','Join as a donor or someone who needs help.'],['Share location','We find verified organizations closest to you.'],['Donate or request','Respond to alerts or donate items and funds.'],['Track impact','See your donations and their status.']].map(function(s,i){return'<div class="step"><i>'+(i+1)+'</i><div><b>'+s[0]+'</b><div class="muted" style="font-size:13px">'+s[1]+'</div></div></div>'}).join('')+'</div></div>'+
+  '<div class="card" style="background:var(--tint)"><div class="row sp"><div><h2>Are you a hospital or NGO?</h2><p class="sub">Register your organization. Our admin team verifies your documents before you can post requests.</p></div><a class="btn" href="#/org-register">Register organization</a></div></div>'};
+
+/* ---- Blood ---- */
+var bs={g:'',q:''};
+P.blood=function(){
+  return'<div class="card"><header><h2>Find blood nearby</h2><p>Choose a blood group to see banks and hospitals that have it in stock, nearest first.</p></header>'+
+  '<div class="grid"><div><label for="bg">Blood group</label><select id="bg">'+opts(GROUPS,bs.g,'Any group')+'</select></div>'+
+  '<div><label for="bq">Search by name or city</label><input id="bq" value="'+esc(bs.q)+'" placeholder="e.g. Howrah"></div></div>'+
+  '<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="geo-blood">Use my location</button><span class="muted" id="locl" style="font-size:13px">'+(loc.real?'Using your live location':'Showing results near Kolkata (default)')+'</span></div></div>'+
+  '<div class="grid" style="align-items:start"><div><h2 style="font-size:20px;margin-bottom:12px">Blood banks &amp; hospitals</h2><div class="stack" id="blist"></div></div>'+
+  '<div><h2 style="font-size:20px;margin-bottom:12px"><span class="pulse"></span>Emergency requests</h2><div class="stack" id="elist"></div></div></div>'};
+P.blood.after=function(){bloodList()};
+function bloodList(){
+  var q=bs.q.toLowerCase(),l=approved().filter(function(o){return o.type!=='NGO'&&(!q||(o.name+o.city).toLowerCase().indexOf(q)>-1)&&(!bs.g||o.stock[bs.g]>0)}).sort(function(a,b){return dist(a)-dist(b)});
+  $('blist').innerHTML=l.length?l.map(function(o){return'<div class="item"><div class="row sp"><h3>'+esc(o.name)+'</h3><span class="chip">'+km(o)+'</span></div><div class="muted" style="font-size:13px">'+esc(o.type)+' &middot; '+esc(o.city)+'</div>'+
+   '<div class="stock">'+GROUPS.map(function(g){var n=o.stock[g]||0;return'<span class="'+(n?'has':'zero')+(g===bs.g?' pick':'')+'">'+g+': '+n+'</span>'}).join('')+'</div>'+
+   '<div class="row" style="margin-top:12px"><a class="btn sm" href="tel:'+esc(o.phone)+'">Call</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+o.lat+','+o.lng+'">Directions</a></div></div>'}).join(''):'<div class="empty card">No matching blood bank found. Try another group or clear the search.</div>';
+  var r=DB.reqs.slice().sort(function(a,b){return b.urgent-a.urgent||dist(org(a.orgId))-dist(org(b.orgId))}),u=me();
+  $('elist').innerHTML=r.length?r.map(function(x){var o=org(x.orgId),done=u&&x.resp.indexOf(u.id)>-1;
+   return'<div class="item"><div class="row sp"><h3>'+esc(o.name)+'</h3><span class="chip '+(x.urgent?'red':'warn')+'">'+esc(x.group)+' &times; '+x.units+(x.urgent?' &middot; URGENT':'')+'</span></div>'+
+   '<div class="muted" style="font-size:13px">'+km(o)+' away &middot; '+when(x.time)+' &middot; '+x.resp.length+' donor(s) responded</div><p style="margin:8px 0">'+esc(x.note)+'</p>'+
+   (done?'<span class="chip ok">You responded &#10003;</span>':'<button class="btn sm" data-act="respond" data-id="'+x.id+'">I can donate</button>')+'</div>'}).join(''):'<div class="empty card">No emergency requests right now.</div>'}
+
+/* ---- Goods ---- */
+P.goods=function(){
+  var l=approved().filter(function(o){return o.type==='NGO'}).sort(function(a,b){return dist(a)-dist(b)});
+  return'<div class="grid" style="align-items:start"><div class="card"><header><h2>Donate items</h2><p>Food, clothing, medicine or anything useful. We route it to the nearest verified NGO.</p></header>'+
+  '<form id="gf" novalidate><div class="grid">'+
+  fld('gcat','Category','<select id="gcat">'+opts(['Food','Clothing','Medicine','Other'],'','Select…')+'</select>')+
+  fld('gqty','Quantity','<input id="gqty" placeholder="e.g. 5 kg, 10 pieces">')+
+  fld('gdet','What are you donating?','<input id="gdet" placeholder="e.g. Rice, Winter jackets, Paracetamol">','full')+
+  '<div class="fld full" id="exp" data-f="gexp" style="display:none"><label for="gexp">Expiry date</label><input id="gexp" type="date"><p class="hint" id="exph"></p><p class="err" id="e-gexp"></p></div>'+
+  fld('gorg','Donate to','<select id="gorg">'+l.map(function(o,i){return'<option value="'+o.id+'">'+esc(o.name)+' ('+km(o)+')'+(i===0?' - nearest':'')+'</option>'}).join('')+'</select>','full')+
+  fld('gcity','Pickup area / address','<input id="gcity" placeholder="Where should we collect from?">','full')+
+  '</div><button class="btn" style="margin-top:18px" type="submit">Submit donation</button></form></div>'+
+  '<div><h2 style="font-size:20px;margin-bottom:12px">Verified NGOs near you</h2><div class="row" style="margin-bottom:12px"><button class="btn ghost sm" data-act="geo-goods">Use my location</button></div><div class="stack">'+
+  l.map(function(o){return'<div class="item"><div class="row sp"><h3>'+esc(o.name)+'</h3><span class="chip">'+km(o)+'</span></div><div class="muted" style="font-size:13px">'+esc(o.city)+' &middot; verified</div>'+
+   '<div style="margin:10px 0">'+(o.needs.length?o.needs.map(function(n){return'<div style="margin-bottom:6px"><span class="chip warn">'+esc(n.cat)+'</span> '+esc(n.text)+'</div>'}).join(''):'<span class="muted">No open needs listed.</span>')+'</div>'+
+   '<button class="btn sm" data-act="fund" data-id="'+o.id+'">Donate funds</button></div>'}).join('')+'</div></div></div>'};
+P.goods.after=function(){
+  var c=$('gcat'),e=$('gexp');
+  c.onchange=function(){var m=/Food|Medicine/.test(c.value);$('exp').style.display=m?'':'none';$('exph').textContent=c.value==='Medicine'?'Medicine must have at least 30 days before expiry.':c.value==='Food'?'Food must be fresh with at least 1 day left.':''};
+  $('gf').onsubmit=function(ev){ev.preventDefault();
+    var u=me();if(!u||u.role!=='donor'){toast('Please log in as a donor first.');location.hash='#/login';return}
+    var cat=c.value,errs={};
+    if(!cat)errs.gcat='Choose a category.';
+    if(!$('gqty').value.trim())errs.gqty='Enter a quantity.';
+    if($('gdet').value.trim().length<3)errs.gdet='Describe the item.';
+    if(!$('gcity').value.trim())errs.gcity='Enter the pickup address.';
+    if(/Food|Medicine/.test(cat)){var d=$('gexp').value,min=new Date();min.setDate(min.getDate()+(cat==='Medicine'?30:1));
+      if(!d)errs.gexp='Enter the expiry date.';else if(new Date(d)<min)errs.gexp=cat==='Medicine'?'Too close to expiry. Need 30+ days left.':'This food may spoil before pickup.'}
+    if(showErrs(errs))return;
+    DB.dons.push({id:uid('d'),userId:u.id,orgId:$('gorg').value,cat:cat,detail:$('gdet').value.trim(),qty:$('gqty').value.trim(),expiry:$('gexp').value,addr:$('gcity').value.trim(),time:Date.now(),status:'Pending'});
+    save();toast('Thank you! The NGO will contact you for pickup.');location.hash='#/dashboard'}};
+
+/* ---- Login / signup ---- */
+P.login=function(){return'<div class="card" style="max-width:460px;margin:20px auto"><header><h2>Welcome back</h2><p>Log in to donate, respond to alerts or manage your organization.</p></header>'+
+  '<form id="lf" novalidate class="stack">'+fld('lu','Username','<input id="lu" autocomplete="username" autocapitalize="none">')+fld('lp','Password','<input id="lp" type="password" autocomplete="current-password">')+
+  '<div class="banner" id="lb" style="display:none"></div><button class="btn" type="submit">Log in</button></form>'+
+  '<p class="hint" style="margin-top:16px">New here? <a href="#/register">Register as Donor, Donee, Organization or Admin</a>.</p>'+
+  '<div class="note"><b>Demo accounts</b><br>Donor: donor / Donor@123<br>Donee: donee / Donee@123<br>Hospital: cityhospital / Org@12345<br>NGO: annapurna / Org@12345<br>Admin: admin / Admin@123</div></div>'};
+P.login.after=function(){$('lf').onsubmit=function(ev){ev.preventDefault();
+  var un=$('lu').value.trim().toLowerCase(),pw=$('lp').value,errs={};
+  if(!un)errs.lu='Enter your username.';if(!pw)errs.lp='Enter your password.';if(showErrs(errs))return;
+  var u=DB.users.filter(function(x){return x.username.toLowerCase()===un&&x.password===pw})[0],b=$('lb');
+  if(!u){b.textContent='Wrong username or password.';b.style.display='block';return}
+  if(u.role==='org'){var o=org(u.orgId);if(o.status==='pending'){b.textContent='Your organization is still under review. We will email you after approval.';b.style.display='block';return}
+    if(o.status==='rejected'){b.textContent='Your registration was rejected. Please contact support.';b.style.display='block';return}}
+  DB.me=u.id;save();toast('Welcome, '+u.name);location.hash=u.role==='donor'?'#/blood':'#/dashboard'}};
+
+var ADMIN_CODE='LIFELINK-ADMIN-2026';
+P.register=function(){
+  var c=[['donor','Donor','I want to donate blood, food, clothes, medicine or funds.','#/signup?role=donor'],
+   ['donee','Donee','I or my family need blood, food, medicine or financial help.','#/signup?role=donee'],
+   ['org','Organization','We are a hospital, clinic or NGO. Documents are verified by admin.','#/org-register'],
+   ['admin','Admin','I manage LifeLink and verify organizations. Needs an admin access code.','#/signup?role=admin']];
+  return'<div style="text-align:center;margin:10px 0 26px"><h1 style="font-size:36px">Register as</h1><p class="sub">Choose the role that fits you. You can create one account per role.</p></div>'+
+  '<div class="g4">'+c.map(function(x){return'<a href="'+x[3]+'" class="card" style="text-decoration:none;color:inherit;margin:0;display:block"><h3 style="font-size:22px;color:var(--accent);margin-bottom:8px">'+x[1]+'</h3><p class="muted" style="margin:0 0 14px">'+x[2]+'</p><span class="chip">Continue &rarr;</span></a>'}).join('')+'</div>'+
+  '<p class="hint" style="text-align:center;margin-top:20px">Already have an account? <a href="#/login">Log in</a></p>'};
+P.signup=function(){
+  var rl=(location.hash.match(/role=(\w+)/)||[])[1];if(rl!=='donee'&&rl!=='admin')rl='donor';
+  var ttl={donor:'Donor registration',donee:'Donee registration',admin:'Admin registration'}[rl];
+  return'<div class="card" style="max-width:640px;margin:20px auto"><header><h2 id="stt">'+ttl+'</h2><p>Create your account to continue.</p></header>'+
+  '<form id="sf" novalidate><div class="grid">'+
+  fld('sr','Register as','<select id="sr"><option value="donor"'+(rl==='donor'?' selected':'')+'>Donor (I want to give)</option><option value="donee"'+(rl==='donee'?' selected':'')+'>Donee (I need help)</option><option value="admin"'+(rl==='admin'?' selected':'')+'>Admin</option><option value="org">Organization (Hospital / NGO)</option></select>','full')+
+  '<div class="fld full" data-f="sac" id="acw" style="display:none"><label for="sac">Admin access code</label><input id="sac" type="password" autocomplete="off"><p class="hint">Only people given this code by LifeLink can create an admin account. Demo code: '+ADMIN_CODE+'</p><p class="err" id="e-sac"></p></div>'+
+  fld('sn','Full name','<input id="sn" autocomplete="name">')+fld('sph','Phone number','<input id="sph" type="tel" autocomplete="tel">')+
+  fld('sc','City','<input id="sc">')+'<div class="fld" data-f="sb" id="sbw"><label for="sb">Blood group</label><select id="sb">'+opts(GROUPS,'','Select…')+'</select><p class="err" id="e-sb"></p></div>'+
+  fld('su','Username','<input id="su" autocapitalize="none" autocomplete="username">','',' 4–30 letters, numbers, dots, dashes or underscores.')+
+  fld('sp','Password','<input id="sp" type="password" autocomplete="new-password"><div class="meter"><i id="mb"></i></div>','','Use 8+ characters with upper and lower case letters, a number and a symbol.')+
+  '</div><button class="btn" style="margin-top:18px" type="submit">Create account</button></form>'+
+  '<p class="hint" style="margin-top:14px">Different role? <a href="#/register">Back to role selection</a></p></div>'};
+P.signup.after=function(){
+  function mode(){var r=$('sr').value;if(r==='org'){location.hash='#/org-register';return}
+    $('sbw').style.display=r==='donor'?'':'none';$('acw').style.display=r==='admin'?'':'none';
+    $('stt').textContent={donor:'Donor registration',donee:'Donee registration',admin:'Admin registration'}[r]}
+  $('sr').onchange=mode;mode();
+  $('sp').oninput=function(){var s=pwScore(this.value);$('mb').style.width=this.value?s*20+'%':'0';$('mb').style.background=s<3?'var(--err)':s<5?'#D9A100':'var(--ok)'};
+  $('sf').onsubmit=function(ev){ev.preventDefault();var errs={},r=$('sr').value;
+    if($('sn').value.trim().length<2)errs.sn='Enter your full name.';
+    if(!isPh($('sph').value.trim()))errs.sph='Enter a valid phone number with 7–15 digits.';
+    if(!$('sc').value.trim())errs.sc='Enter your city.';
+    if(r==='donor'&&!$('sb').value)errs.sb='Select your blood group.';
+    if(r==='admin'&&$('sac').value!==ADMIN_CODE)errs.sac='Wrong admin access code.';
+    var un=$('su').value.trim();if(!/^[A-Za-z0-9._-]{4,30}$/.test(un))errs.su='Use 4–30 letters, numbers, dots, dashes or underscores.';
+    else if(DB.users.some(function(x){return x.username.toLowerCase()===un.toLowerCase()}))errs.su='That username is taken.';
+    if(pwScore($('sp').value)<5)errs.sp='Use 8+ characters with upper and lower case letters, a number and a symbol.';
+    if(showErrs(errs))return;
+    var u={id:uid('u'),username:un,password:$('sp').value,name:$('sn').value.trim(),role:r,phone:$('sph').value.trim(),city:$('sc').value.trim(),blood:r==='donor'?$('sb').value:'',avail:true};
+    DB.users.push(u);DB.me=u.id;save();toast('Account created. Welcome!');location.hash='#/dashboard'}};
+
+/* ---- Organization registration (same design as your edited organization.html) ---- */
+var INS=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
+P['org-register']=function(){
+  function sec(t,d,body){return'<section class="card"><header><h2>'+t+'</h2><p>'+d+'</p></header><div class="grid">'+body+'</div></section>'}
+  function file(id,l,multi,req){return'<div class="fld full" data-f="'+id+'"><label>'+l+(req?'':' <span class="opt">(optional)</span>')+'</label><label class="drop" for="'+id+'"><strong style="color:var(--accent)">Choose file'+(multi?'s':'')+'</strong><small style="display:block;color:var(--muted)">PDF, JPG or PNG, up to 5 MB each</small><input type="file" id="'+id+'" accept=".pdf,.jpg,.jpeg,.png"'+(multi?' multiple':'')+'></label><p class="hint" id="fl-'+id+'"></p><p class="err" id="e-'+id+'"></p></div>'}
+  return'<div class="two"><aside><h1>Register your organization</h1><p>For hospitals, NGOs, clinics, schools and other institutions. Our team verifies every application before the organization account is activated.</p><div class="note">Keep your registration certificate and PAN card ready as PDF, JPG or PNG files.</div></aside>'+
+  '<main><form id="of" novalidate><div id="ofbody">'+
+  sec('Organization details','Basic information about your institution.',
+   fld('on','Organization name','<input id="on">','full')+fld('ot','Organization type','<select id="ot">'+opts(['Hospital','NGO','Clinic','Educational Institution','Other'],'','Select…')+'</select>')+
+   fld('orn','Registration number','<input id="orn">','','As printed on your registration certificate.')+fld('oe','Official email','<input id="oe" type="email">')+fld('op','Contact number','<input id="op" type="tel">'))+
+  sec('Organization address','The registered address of the main office.',
+   fld('os','State / Union Territory','<select id="os">'+opts(INS,'','Select…')+'</select>')+fld('od','District','<input id="od">')+fld('oc','City','<input id="oc">')+fld('opin','PIN code','<input id="opin" inputmode="numeric" maxlength="6">')+
+   fld('oa','Complete address','<textarea id="oa" rows="3"></textarea>','full'))+
+  sec('Authorized representative','The person who is legally allowed to act for the organization.',
+   fld('rn','Representative name','<input id="rn">')+fld('rd','Designation','<input id="rd">','','For example, Director or Medical Superintendent.')+fld('re','Official email','<input id="re" type="email">')+fld('rp','Contact number','<input id="rp" type="tel">'))+
+  sec('Documents','Upload clear copies. PDF, JPG or PNG, up to 5 MB each.',
+   file('dcert','Organization registration certificate',0,1)+file('dpan','PAN card',0,1)+file('dother','Other supporting documents',1,0))+
+  sec('Account creation','These credentials will be used to sign in once your organization is approved.',
+   fld('ou','Organization username','<input id="ou" autocapitalize="none">','full','4–30 characters: letters, numbers, dots, dashes or underscores.')+
+   fld('opw','Password','<input id="opw" type="password" autocomplete="new-password"><div class="meter"><i id="mb"></i></div>')+fld('ocf','Confirm password','<input id="ocf" type="password" autocomplete="new-password">')+
+   '<div class="fld full" data-f="otm"><label class="chk"><input type="checkbox" id="otm"><span>I confirm that I\u2019m authorized to register this organization and that the information and documents provided are accurate.</span></label><p class="err" id="e-otm"></p></div>')+
+  '<div class="card row sp"><span class="muted" style="font-size:13px">By submitting, you send this application to our team for verification.</span><button class="btn" type="submit">Submit organization registration</button></div></div>'+
+  '<section class="card" id="odone" style="display:none;text-align:center;padding:48px 28px"><div class="tick">&#10003;</div><h2>Registration submitted</h2><p class="sub" id="omsg"></p><p class="sub">Our admin team will verify your documents. You can sign in after approval.</p><a class="btn" href="#/">Back to home</a></section></form></main></div>'};
+P['org-register'].after=function(){
+  $('opw').oninput=function(){var s=pwScore(this.value);$('mb').style.width=this.value?s*20+'%':'0';$('mb').style.background=s<3?'var(--err)':s<5?'#D9A100':'var(--ok)'};
+  ['dcert','dpan','dother'].forEach(function(id){$(id).onchange=function(){$('fl-'+id).textContent=Array.prototype.map.call(this.files,function(f){return f.name+' ('+(f.size/1048576).toFixed(2)+' MB)'}).join(', ')}});
+  function fileErr(id,req){var f=$(id).files,i;if(req&&!f.length)return'Upload this document.';for(i=0;i<f.length;i++){if(!/\.(pdf|jpe?g|png)$/i.test(f[i].name))return f[i].name+' isn\u2019t a PDF, JPG or PNG file.';if(f[i].size>5*1048576)return f[i].name+' is larger than 5 MB.'}if(f.length>5)return'Upload up to 5 files.';return''}
+  $('of').onsubmit=function(ev){ev.preventDefault();var e={},v=function(i){return $(i).value.trim()};
+    if(v('on').length<3)e.on='Enter the full legal name of the organization.';
+    if(!v('ot'))e.ot='Select the organization type.';
+    if(!/^[A-Za-z0-9\/\-. ]{4,40}$/.test(v('orn')))e.orn='Use 4–40 letters, numbers, slashes or dashes.';
+    if(!isEm(v('oe')))e.oe='Enter a valid email address, like name@organization.org.';
+    if(!isPh(v('op')))e.op='Enter a valid phone number with 7–15 digits.';
+    if(!v('os'))e.os='Select the state.';if(!v('od'))e.od='Enter the district.';if(!v('oc'))e.oc='Enter the city.';
+    if(!/^[1-9][0-9]{5}$/.test(v('opin')))e.opin='Enter a 6-digit PIN code.';
+    if(v('oa').length<10)e.oa='Enter the building, street and area.';
+    if(v('rn').length<2)e.rn='Enter the representative name.';if(!v('rd'))e.rd='Enter the designation.';
+    if(!isEm(v('re')))e.re='Enter a valid email address.';if(!isPh(v('rp')))e.rp='Enter a valid phone number with 7–15 digits.';
+    var f1=fileErr('dcert',1),f2=fileErr('dpan',1),f3=fileErr('dother',0);if(f1)e.dcert=f1;if(f2)e.dpan=f2;if(f3)e.dother=f3;
+    var un=v('ou');if(!/^[A-Za-z0-9._-]{4,30}$/.test(un))e.ou='Use 4–30 letters, numbers, dots, dashes or underscores.';
+    else if(DB.users.some(function(x){return x.username.toLowerCase()===un.toLowerCase()}))e.ou='That username is taken.';
+    if(pwScore($('opw').value)<5)e.opw='Use 8+ characters with upper and lower case letters, a number and a symbol.';
+    if($('ocf').value!==$('opw').value)e.ocf='Passwords don\u2019t match.';
+    if(!$('otm').checked)e.otm='Confirm this declaration to continue.';
+    if(showErrs(e))return;
+    var id=uid('o'),docs=[];['dcert','dpan','dother'].forEach(function(k){Array.prototype.forEach.call($(k).files,function(f){docs.push(f.name)})});
+    DB.orgs.push({id:id,name:v('on'),type:v('ot'),city:v('oc'),lat:loc.lat,lng:loc.lng,phone:v('op'),email:v('oe'),status:'pending',stock:{},needs:[],reg:v('orn'),docs:docs,rep:v('rn')+' ('+v('rd')+')',addr:v('oa')+', '+v('od')+', '+v('os')+' - '+v('opin')});
+    DB.users.push({id:uid('u'),username:un,password:$('opw').value,name:v('on'),role:'org',orgId:id});save();
+    $('omsg').textContent=v('on')+' has been registered for verification. Reference: ORG-'+id.toUpperCase();
+    $('ofbody').style.display='none';$('odone').style.display='block';window.scrollTo({top:0})}};
+
+/* ---- Dashboards ---- */
+P.dashboard=function(){var u=me();if(!u){location.hash='#/login';return''}
+  return u.role==='admin'?adminDash():u.role==='org'?orgDash():u.role==='donor'?donorDash(u):doneeDash(u)};
+var tab='a';
+function donorDash(u){
+  var mine=DB.dons.filter(function(d){return d.userId===u.id}).reverse(),rs=DB.reqs.filter(function(r){return r.resp.indexOf(u.id)>-1});
+  return'<div class="card"><div class="row sp"><div><h2>Hi, '+esc(u.name)+'</h2><p class="sub">Donor &middot; Blood group <b>'+esc(u.blood||'-')+'</b> &middot; '+esc(u.city)+'</p></div>'+
+  '<label class="chk" style="margin:0"><input type="checkbox" id="av"'+(u.avail?' checked':'')+'><span>Available for emergency calls</span></label></div></div>'+
+  '<div class="g3"><div class="card stat"><b>'+mine.length+'</b>Item/fund donations</div><div class="card stat"><b>'+rs.length+'</b>Blood requests answered</div><div class="card stat"><b>Rs '+mine.reduce(function(s,d){return s+(d.amount||0)},0)+'</b>Funds given</div></div>'+
+  '<div class="row" style="margin-bottom:20px"><a class="btn" href="#/blood">Find blood requests</a><a class="btn ghost" href="#/goods">Donate goods or funds</a></div>'+
+  '<div class="card"><header><h2>My donations</h2></header>'+(mine.length?'<div style="overflow:auto"><table><tr><th>Date</th><th>Type</th><th>Details</th><th>To</th><th>Status</th></tr>'+mine.map(function(d){return'<tr><td>'+new Date(d.time).toLocaleDateString()+'</td><td>'+esc(d.cat)+'</td><td>'+esc(d.cat==='Funds'?'Rs '+d.amount:d.detail+' ('+d.qty+')')+'</td><td>'+esc(org(d.orgId).name)+'</td><td><span class="chip '+(d.status==='Received'?'ok':'warn')+'">'+d.status+'</span></td></tr>'}).join('')+'</table></div>':'<div class="empty">No donations yet.</div>')+'</div>'+
+  '<div class="card"><header><h2>Blood requests I responded to</h2></header>'+(rs.length?rs.map(function(r){var o=org(r.orgId);return'<div class="item" style="margin-bottom:8px"><b>'+esc(o.name)+'</b> &middot; '+esc(r.group)+' &middot; <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></div>'}).join(''):'<div class="empty">None yet.</div>')+'</div>'}
+function doneeDash(u){
+  var mine=DB.help.filter(function(h){return h.userId===u.id}).reverse();
+  return'<div class="card"><h2>Hi, '+esc(u.name)+'</h2><p class="sub">Donee &middot; '+esc(u.city)+'</p></div>'+
+  '<div class="grid" style="align-items:start"><div class="card"><header><h2>Request help</h2><p>Describe what you need. Verified NGOs near you will see this.</p></header><form id="hf" novalidate><div class="grid">'+
+  fld('hc','What do you need?','<select id="hc">'+opts(['Blood','Food','Clothing','Medicine','Financial aid','Other'],'','Select…')+'</select>')+fld('hg','Blood group (if blood)','<select id="hg">'+opts(GROUPS,'','Select…')+'</select>')+
+  fld('hd','Details','<textarea id="hd" rows="3" placeholder="Tell us what you need and why"></textarea>','full')+'</div><button class="btn" style="margin-top:16px" type="submit">Send request</button></form></div>'+
+  '<div class="card"><header><h2>My requests</h2></header>'+(mine.length?mine.map(function(h){return'<div class="item" style="margin-bottom:8px"><div class="row sp"><b>'+esc(h.cat)+(h.group?' ('+esc(h.group)+')':'')+'</b><span class="chip '+(h.status==='Fulfilled'?'ok':'warn')+'">'+h.status+'</span></div><div class="muted" style="font-size:13px">'+esc(h.detail)+'</div>'+(h.status!=='Fulfilled'?'<button class="btn ghost sm" style="margin-top:8px" data-act="fulfil" data-id="'+h.id+'">Mark fulfilled</button>':'')+'</div>'}).join(''):'<div class="empty">No requests yet.</div>')+'</div></div>'}
+function orgDash(){
+  var o=myOrg(),isH=o.type!=='NGO',rq=DB.reqs.filter(function(r){return r.orgId===o.id}),dn=DB.dons.filter(function(d){return d.orgId===o.id}).reverse();
+  var t=[['a','Overview']];if(isH)t.push(['b','Blood requests'],['s','Blood stock']);else t.push(['n','Needs'],['d','Incoming donations'],['h','Help requests']);
+  if(!t.some(function(x){return x[0]===tab}))tab='a';
+  var body='';
+  if(tab==='a')body='<div class="g3"><div class="card stat"><b>'+(isH?rq.length:o.needs.length)+'</b>'+(isH?'Blood requests posted':'Open needs')+'</div><div class="card stat"><b>'+(isH?rq.reduce(function(s,r){return s+r.resp.length},0):dn.length)+'</b>'+(isH?'Donors responded':'Donations received')+'</div><div class="card stat"><b>Verified</b>Admin approved</div></div><div class="card"><h2>'+esc(o.name)+'</h2><p class="sub">'+esc(o.type)+' &middot; '+esc(o.city)+' &middot; '+esc(o.phone)+'</p></div>';
+  if(tab==='b')body='<div class="card"><header><h2>Post emergency blood request</h2><p>Nearby donors with this blood group will be alerted.</p></header><form id="rf" novalidate><div class="grid">'+fld('rg','Blood group','<select id="rg">'+opts(GROUPS,'','Select…')+'</select>')+fld('ru','Units needed','<input id="ru" type="number" min="1" max="50">')+fld('rno','Note for donors','<textarea id="rno" rows="2"></textarea>','full')+'<label class="chk full"><input type="checkbox" id="rurg" checked><span>Mark as urgent (sends push alert)</span></label></div><button class="btn" style="margin-top:14px" type="submit">Post request</button></form></div>'+
+   '<div class="card"><header><h2>My requests</h2></header>'+(rq.length?rq.map(function(r){return'<div class="item" style="margin-bottom:8px"><div class="row sp"><b>'+esc(r.group)+' &times; '+r.units+'</b><span class="chip '+(r.urgent?'red':'warn')+'">'+r.resp.length+' responded</span></div><div class="muted" style="font-size:13px">'+esc(r.note)+' &middot; '+when(r.time)+'</div>'+(r.resp.length?'<div style="margin-top:6px;font-size:13px">Donors: '+r.resp.map(function(id){var d=DB.users.filter(function(x){return x.id===id})[0];return esc(d.name)+' ('+esc(d.phone||'')+')'}).join(', ')+'</div>':'')+'<button class="btn ghost sm" style="margin-top:8px" data-act="closereq" data-id="'+r.id+'">Close request</button></div>'}).join(''):'<div class="empty">No requests posted.</div>')+'</div>';
+  if(tab==='s')body='<div class="card"><header><h2>Blood stock</h2><p>Keep this updated so donors and patients see accurate numbers.</p></header><form id="stf"><div class="g4">'+GROUPS.map(function(g){return'<div><label for="st'+g+'">'+g+'</label><input id="st'+g+'" type="number" min="0" value="'+(o.stock[g]||0)+'"></div>'}).join('')+'</div><button class="btn" style="margin-top:16px" type="submit">Save stock</button></form></div>';
+  if(tab==='n')body='<div class="card"><header><h2>Add a need</h2><p>Tell donors what your organization needs most.</p></header><form id="nf" novalidate><div class="grid">'+fld('nc','Category','<select id="nc">'+opts(['Food','Clothing','Medicine','Funds','Other'],'','Select…')+'</select>')+fld('nt','Description','<input id="nt">')+'</div><button class="btn" style="margin-top:14px" type="submit">Add need</button></form></div><div class="card"><header><h2>Current needs</h2></header>'+(o.needs.length?o.needs.map(function(n){return'<div class="row sp item" style="margin-bottom:8px"><span><span class="chip warn">'+esc(n.cat)+'</span> '+esc(n.text)+'</span><button class="btn ghost sm" data-act="delneed" data-id="'+n.id+'">Remove</button></div>'}).join(''):'<div class="empty">None.</div>')+'</div>';
+  if(tab==='d')body='<div class="card"><header><h2>Incoming donations</h2></header>'+(dn.length?'<div style="overflow:auto"><table><tr><th>Date</th><th>Donor</th><th>Type</th><th>Details</th><th>Pickup</th><th>Status</th></tr>'+dn.map(function(d){var du=DB.users.filter(function(x){return x.id===d.userId})[0];return'<tr><td>'+new Date(d.time).toLocaleDateString()+'</td><td>'+esc(du.name)+'<br><span class="muted">'+esc(du.phone||'')+'</span></td><td>'+esc(d.cat)+'</td><td>'+esc(d.cat==='Funds'?'Rs '+d.amount:d.detail+' ('+d.qty+')'+(d.expiry?' exp '+d.expiry:''))+'</td><td>'+esc(d.addr||'-')+'</td><td>'+(d.status==='Received'?'<span class="chip ok">Received</span>':'<button class="btn sm" data-act="recv" data-id="'+d.id+'">Mark received</button>')+'</td></tr>'}).join('')+'</table></div>':'<div class="empty">No donations yet.</div>')+'</div>';
+  if(tab==='h'){var hs=DB.help.filter(function(h){return h.status!=='Fulfilled'});body='<div class="card"><header><h2>Help requests nearby</h2></header>'+(hs.length?hs.map(function(h){var du=DB.users.filter(function(x){return x.id===h.userId})[0];return'<div class="item" style="margin-bottom:8px"><b>'+esc(h.cat)+(h.group?' ('+esc(h.group)+')':'')+'</b> from '+esc(du.name)+' ('+esc(du.city)+')<div class="muted" style="font-size:13px">'+esc(h.detail)+' &middot; <a href="tel:'+esc(du.phone)+'">'+esc(du.phone)+'</a></div></div>'}).join(''):'<div class="empty">No open requests.</div>')+'</div>'}
+  return'<div class="tabs">'+t.map(function(x){return'<button data-act="tab" data-id="'+x[0]+'"'+(tab===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>'+body}
+function adminDash(){
+  var pend=DB.orgs.filter(function(o){return o.status==='pending'}),ok=approved();
+  return'<div class="g4"><div class="card stat"><b>'+pend.length+'</b>Pending approvals</div><div class="card stat"><b>'+ok.length+'</b>Verified orgs</div><div class="card stat"><b>'+DB.users.length+'</b>Users</div><div class="card stat"><b>'+DB.dons.length+'</b>Donations</div></div>'+
+  '<div class="card"><header><h2>Pending organization approvals</h2><p>Check the documents before approving.</p></header>'+
+  (pend.length?pend.map(function(o){return'<div class="item" style="margin-bottom:10px"><div class="row sp"><h3>'+esc(o.name)+'</h3><span class="chip warn">'+esc(o.type)+'</span></div><div class="muted" style="font-size:13px;margin:4px 0">Reg no: '+esc(o.reg||'-')+' &middot; '+esc(o.email)+' &middot; '+esc(o.phone)+(o.rep?' &middot; Rep: '+esc(o.rep):'')+'</div><div style="font-size:13px">Documents: '+(o.docs&&o.docs.length?o.docs.map(esc).join(', '):'none')+'</div><div class="row" style="margin-top:10px"><button class="btn sm" data-act="approve" data-id="'+o.id+'">Approve</button><button class="btn red sm" data-act="reject" data-id="'+o.id+'">Reject</button></div></div>'}).join(''):'<div class="empty">No pending applications.</div>')+'</div>'+
+  '<div class="card"><header><h2>Verified organizations</h2></header><div style="overflow:auto"><table><tr><th>Name</th><th>Type</th><th>City</th><th>Contact</th></tr>'+ok.map(function(o){return'<tr><td>'+esc(o.name)+'</td><td>'+esc(o.type)+'</td><td>'+esc(o.city)+'</td><td>'+esc(o.phone)+'</td></tr>'}).join('')+'</table></div></div>'}
+P.dashboard.after=function(){
+  var u=me();if(!u)return;
+  var av=$('av');if(av)av.onchange=function(){u.avail=this.checked;save();toast(this.checked?'You will receive emergency alerts.':'Alerts paused.')};
+  var hf=$('hf');if(hf)hf.onsubmit=function(ev){ev.preventDefault();var e={};
+    if(!$('hc').value)e.hc='Select what you need.';if($('hc').value==='Blood'&&!$('hg').value)e.hg='Select the blood group.';if($('hd').value.trim().length<10)e.hd='Add a few more details (10+ characters).';
+    if(showErrs(e))return;DB.help.push({id:uid('h'),userId:u.id,cat:$('hc').value,group:$('hc').value==='Blood'?$('hg').value:'',detail:$('hd').value.trim(),status:'Open',time:Date.now()});save();toast('Request sent to nearby organizations.');route()};
+  var rf=$('rf');if(rf)rf.onsubmit=function(ev){ev.preventDefault();var e={};
+    if(!$('rg').value)e.rg='Select the blood group.';var n=+$('ru').value;if(!(n>=1&&n<=50))e.ru='Enter units between 1 and 50.';if($('rno').value.trim().length<5)e.rno='Add a short note for donors.';
+    if(showErrs(e))return;DB.reqs.unshift({id:uid('r'),orgId:myOrg().id,group:$('rg').value,units:n,urgent:$('rurg').checked?1:0,note:$('rno').value.trim(),time:Date.now(),resp:[]});save();
+    var c=DB.users.filter(function(x){return x.role==='donor'&&x.avail&&x.blood===$('rg').value}).length;toast('Posted. Alert sent to '+c+' matching donor(s).');route()};
+  var sf=$('stf');if(sf)sf.onsubmit=function(ev){ev.preventDefault();var o=myOrg();GROUPS.forEach(function(g){o.stock[g]=Math.max(0,parseInt($('st'+g).value)||0)});save();toast('Stock updated.')};
+  var nf=$('nf');if(nf)nf.onsubmit=function(ev){ev.preventDefault();var e={};if(!$('nc').value)e.nc='Select a category.';if($('nt').value.trim().length<5)e.nt='Describe the need (5+ characters).';if(showErrs(e))return;myOrg().needs.push({id:uid('n'),cat:$('nc').value,text:$('nt').value.trim()});save();toast('Need added.');route()}};
+
+/* ============ helpers ============ */
+function fld(id,label,ctl,cls,hint){return'<div class="fld '+(cls||'')+'" data-f="'+id+'"><label for="'+id+'">'+label+'</label>'+ctl+(hint?'<p class="hint">'+hint+'</p>':'')+'<p class="err" id="e-'+id+'"></p></div>'}
+function showErrs(errs){document.querySelectorAll('.fld.bad').forEach(function(w){w.classList.remove('bad')});var first=null;
+  Object.keys(errs).forEach(function(k){var w=document.querySelector('[data-f="'+k+'"]'),m=$('e-'+k);if(w){w.classList.add('bad');if(m)m.textContent=errs[k];if(!first)first=w}});
+  if(first){first.scrollIntoView({block:'center'});var c=first.querySelector('input,select,textarea');c&&c.focus();toast('Please fix the fields marked in red.');return true}return false}
+function isEm(v){return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)}
+function isPh(v){var d=v.replace(/\D/g,'').length;return/^\+?[0-9\s\-()]+$/.test(v)&&d>=7&&d<=15}
+function pwScore(v){return[v.length>=8,/[a-z]/.test(v),/[A-Z]/.test(v),/\d/.test(v),/[^A-Za-z0-9]/.test(v)].filter(Boolean).length}
+
+/* ============ events ============ */
+document.addEventListener('input',function(e){if(e.target.id==='bq'){bs.q=e.target.value;bloodList()}if(e.target.closest&&e.target.closest('.bad')){var w=e.target.closest('.fld');w&&w.classList.remove('bad')}});
+document.addEventListener('change',function(e){if(e.target.id==='bg'){bs.g=e.target.value;bloodList()}});
+document.addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t)return;var a=t.dataset.act,id=t.dataset.id,u=me();
+  if(a==='logout'){DB.me=null;save();toast('Logged out.');location.hash='#/';route()}
+  if(a==='geo-blood')getLoc(function(){$('locl').textContent='Using your live location';bloodList()});
+  if(a==='geo-goods')getLoc(route);
+  if(a==='tab'){tab=id;route()}
+  if(a==='respond'){if(!u||u.role!=='donor'){toast('Please log in as a donor to respond.');location.hash='#/login';return}
+    var r=DB.reqs.filter(function(x){return x.id===id})[0];if(u.blood&&u.blood!==r.group)if(!confirm('Your blood group is '+u.blood+' but this request needs '+r.group+'. Respond anyway?'))return;
+    r.resp.push(u.id);save();toast('Thank you! The hospital has been notified.');bloodList()}
+  if(a==='fund')fundDlg(id);
+  if(a==='closereq'){DB.reqs=DB.reqs.filter(function(x){return x.id!==id});save();toast('Request closed.');route()}
+  if(a==='delneed'){var o=myOrg();o.needs=o.needs.filter(function(n){return n.id!==id});save();route()}
+  if(a==='recv'){DB.dons.filter(function(d){return d.id===id})[0].status='Received';save();toast('Marked as received.');route()}
+  if(a==='fulfil'){DB.help.filter(function(h){return h.id===id})[0].status='Fulfilled';save();route()}
+  if(a==='approve'||a==='reject'){org(id).status=a==='approve'?'approved':'rejected';save();toast(a==='approve'?'Organization approved. They can log in now.':'Organization rejected.');route()}
+  if(a==='closedlg')$('dlg').close()});
+
+/* Funds dialog (demo payment: connect Razorpay/Stripe here) */
+function fundDlg(oid){var u=me(),o=org(oid);
+  if(!u||u.role!=='donor'){toast('Please log in as a donor to donate.');location.hash='#/login';return}
+  var amt=500;
+  $('dlg').innerHTML='<h2 style="font-size:22px">Donate to '+esc(o.name)+'</h2><p class="sub">Money goes directly to the registered bank account of this verified NGO.</p><div class="amts" style="margin-top:14px">'+[100,500,1000,2500].map(function(a){return'<button type="button" data-amt="'+a+'"'+(a===500?' class="on"':'')+'>Rs '+a+'</button>'}).join('')+'</div>'+
+  '<div class="fld" data-f="famt"><label for="famt">Amount (Rs)</label><input id="famt" type="number" min="10" value="500"><p class="err" id="e-famt"></p></div>'+
+  '<p class="hint">Demo mode: no real payment is taken.</p><div class="row" style="margin-top:16px"><button class="btn" id="pay">Pay securely</button><button class="btn ghost" data-act="closedlg">Cancel</button></div>';
+  $('dlg').showModal();
+  $('dlg').querySelectorAll('[data-amt]').forEach(function(b){b.onclick=function(){$('famt').value=b.dataset.amt;$('dlg').querySelectorAll('[data-amt]').forEach(function(x){x.classList.toggle('on',x===b)})}});
+  $('pay').onclick=function(){var n=+$('famt').value;if(!(n>=10)){showErrs({famt:'Minimum donation is Rs 10.'});return}
+    DB.dons.push({id:uid('d'),userId:u.id,orgId:oid,cat:'Funds',amount:n,time:Date.now(),status:'Received'});save();$('dlg').close();toast('Thank you! Rs '+n+' donated to '+o.name+'.')}}
+
+/* ============ router ============ */
+function route(){
+  var h=(location.hash||'#/').slice(2).split('?')[0]||'home',p=P[h]||P.home;
+  $('app').innerHTML=p();nav();if(p.after)p.after();
+}
+window.addEventListener('hashchange',function(){route();window.scrollTo({top:0})});
+route();
+</script>
+</body>
+</html>
