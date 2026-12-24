@@ -367,11 +367,20 @@ P['org-register'].after=function(){
 P.dashboard=function(){var u=me();if(!u){location.hash='#/login';return''}
   return u.role==='admin'?adminDash():u.role==='org'?orgDash():u.role==='donor'?donorDash(u):doneeDash(u)};
 var tab='a';
+function points(u){
+  var p=u.bp||0, money=0;
+  DB.dons.forEach(function(d){
+    if(d.userId!==u.id)return;
+    if(d.cat==='Funds')money+=d.amount;
+    else if(d.status==='Received')p+=20;
+  });
+  return p+Math.floor(money/100);
+}
 function donorDash(u){
   var mine=DB.dons.filter(function(d){return d.userId===u.id}).reverse(),rs=DB.reqs.filter(function(r){return r.resp.indexOf(u.id)>-1});
   return'<div class="card"><div class="row sp"><div><h2>Hi, '+esc(u.name)+'</h2><p class="sub">Donor &middot; Blood group <b>'+esc(u.blood||'-')+'</b> &middot; '+esc(u.city)+'</p></div>'+
   '<label class="chk" style="margin:0"><input type="checkbox" id="av"'+(u.avail?' checked':'')+'><span>Available for emergency calls</span></label></div></div>'+
-  '<div class="g3"><div class="card stat"><b>'+mine.length+'</b>Item/fund donations</div><div class="card stat"><b>'+rs.length+'</b>Blood requests answered</div><div class="card stat"><b>Rs '+mine.reduce(function(s,d){return s+(d.amount||0)},0)+'</b>Funds given</div></div>'+
+  '<div class="g4"><div class="card stat"><b>'+points(u)+'</b>Credit points</div><div class="card stat"><b>'+mine.length+'</b>Item/fund donations</div><div class="card stat"><b>'+rs.length+'</b>Blood requests answered</div><div class="card stat"><b>Rs '+mine.reduce(function(s,d){return s+(d.amount||0)},0)+'</b>Funds given</div></div>'+
   '<div class="row" style="margin-bottom:20px"><a class="btn" href="#/blood">Find blood requests</a><a class="btn ghost" href="#/goods">Donate goods or funds</a></div>'+
   '<div class="card"><header><h2>My donations</h2></header>'+(mine.length?'<div style="overflow:auto"><table><tr><th>Date</th><th>Type</th><th>Details</th><th>To</th><th>Status</th></tr>'+mine.map(function(d){return'<tr><td>'+new Date(d.time).toLocaleDateString()+'</td><td>'+esc(d.cat)+'</td><td>'+esc(d.cat==='Funds'?'Rs '+d.amount:d.detail+' ('+d.qty+')')+'</td><td>'+esc(org(d.orgId).name)+'</td><td><span class="chip '+(d.status==='Received'?'ok':'warn')+'">'+d.status+'</span></td></tr>'}).join('')+'</table></div>':'<div class="empty">No donations yet.</div>')+'</div>'+
   '<div class="card"><header><h2>Blood requests I responded to</h2></header>'+(rs.length?rs.map(function(r){var o=org(r.orgId);return'<div class="item" style="margin-bottom:8px"><b>'+esc(o.name)+'</b> &middot; '+esc(r.group)+' &middot; <a href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></div>'}).join(''):'<div class="empty">None yet.</div>')+'</div>'}
@@ -433,7 +442,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-act]
   if(a==='tab'){tab=id;route()}
   if(a==='respond'){if(!u||u.role!=='donor'){toast('Please log in as a donor to respond.');location.hash='#/login';return}
     var r=DB.reqs.filter(function(x){return x.id===id})[0];if(u.blood&&u.blood!==r.group)if(!confirm('Your blood group is '+u.blood+' but this request needs '+r.group+'. Respond anyway?'))return;
-    r.resp.push(u.id);save();toast('Thank you! The hospital has been notified.');bloodList()}
+    r.resp.push(u.id);u.bp=(u.bp||0)+10;save();toast('Thank you! The hospital has been notified.');bloodList()}
   if(a==='fund')fundDlg(id);
   if(a==='closereq'){DB.reqs=DB.reqs.filter(function(x){return x.id!==id});save();toast('Request closed.');route()}
   if(a==='delneed'){var o=myOrg();o.needs=o.needs.filter(function(n){return n.id!==id});save();route()}
